@@ -79,7 +79,7 @@ def testReportSerializesToJson():
         findings = [
             Finding(
                 ruleId = "SMS_INTERCEPT",
-                source = FindingSource.BEHAVIOR,
+                source = FindingSource.PATTERN,
                 severity = Severity.CRITICAL,
                 category = "fraud"
             )
@@ -89,5 +89,5 @@ def testReportSerializesToJson():
     data = report.model_dump(mode = "json")
 
     assert data["risk"]["level"] == "medium"
-    assert data["findings"][0]["source"] == "behavior"
+    assert data["findings"][0]["source"] == "pattern"
     assert data["mlPrediction"] is None

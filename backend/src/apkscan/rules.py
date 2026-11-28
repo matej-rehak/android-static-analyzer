@@ -145,7 +145,7 @@ def evaluateRules(rules: list[Rule], features: Features) -> list[Finding]:
         findings.append(
             Finding(
                 ruleId = rule.id,
-                source = FindingSource.BEHAVIOR,
+                source = FindingSource.PATTERN,
                 severity = rule.severity,
                 category = rule.category,
                 evidence = evidence

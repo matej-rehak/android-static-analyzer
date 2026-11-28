@@ -33,7 +33,7 @@ class ComponentType(StrEnum):
 
 
 class FindingSource(StrEnum):
-    BEHAVIOR = "behavior"
+    PATTERN = "pattern"
     YARA = "yara"
 
 
