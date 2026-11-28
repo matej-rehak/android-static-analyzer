@@ -10,3 +10,5 @@ data/
 *.dex
 .idea/
 .vscode/
+report*.json
+reports/
