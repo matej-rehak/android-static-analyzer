@@ -40,3 +40,55 @@ RISK_LEVEL_THRESHOLDS = [
 ML_PREDICTION_WEIGHT = 0.5
 
 DEFAULT_RULES_DIRECTORY = Path(__file__).resolve().parents[3] / "rules" / "patterns"
+
+API_CALLS_GROUP = "apiCalls"
+API_CATEGORIES_GROUP = "apiCategories"
+
+# Citlivá API, jejichž volání se v kódu aplikace hledá: (třída v notaci Dalvik, metoda, kategorie).
+# Základ vychází ze sady „suspicious API calls“ Drebinu, kategorie podle MITRE ATT&CK.
+SENSITIVE_APIS = [
+    # T1582 SMS Control, T1636.004 SMS Messages
+    ("Landroid/telephony/SmsManager;", "sendTextMessage", "sms"),
+    ("Landroid/telephony/SmsManager;", "sendMultipartTextMessage", "sms"),
+    ("Landroid/telephony/SmsMessage;", "createFromPdu", "sms"),
+    ("Landroid/content/BroadcastReceiver;", "abortBroadcast", "sms"),
+    # T1426 System Information Discovery
+    ("Landroid/telephony/TelephonyManager;", "getDeviceId", "deviceId"),
+    ("Landroid/telephony/TelephonyManager;", "getImei", "deviceId"),
+    ("Landroid/telephony/TelephonyManager;", "getSubscriberId", "deviceId"),
+    ("Landroid/telephony/TelephonyManager;", "getLine1Number", "deviceId"),
+    ("Landroid/telephony/TelephonyManager;", "getSimSerialNumber", "deviceId"),
+    # T1623.001 Unix Shell
+    ("Ljava/lang/Runtime;", "exec", "exec"),
+    ("Ljava/lang/ProcessBuilder;", "start", "exec"),
+    # T1407 Download New Code at Runtime
+    ("Ldalvik/system/DexClassLoader;", "<init>", "dynamicCode"),
+    ("Ldalvik/system/DexClassLoader;", "loadClass", "dynamicCode"),
+    ("Ldalvik/system/PathClassLoader;", "<init>", "dynamicCode"),
+    ("Ldalvik/system/InMemoryDexClassLoader;", "<init>", "dynamicCode"),
+    # T1406 Obfuscated Files or Information
+    ("Ljavax/crypto/Cipher;", "getInstance", "crypto"),
+    ("Ljavax/crypto/Cipher;", "doFinal", "crypto"),
+    # T1430 Location Tracking
+    ("Landroid/location/LocationManager;", "getLastKnownLocation", "location"),
+    ("Landroid/location/LocationManager;", "requestLocationUpdates", "location"),
+    # T1512 Video Capture
+    ("Landroid/hardware/Camera;", "open", "camera"),
+    ("Landroid/hardware/camera2/CameraManager;", "openCamera", "camera"),
+    # T1429 Audio Capture
+    ("Landroid/media/AudioRecord;", "startRecording", "microphone"),
+    ("Landroid/media/MediaRecorder;", "setAudioSource", "microphone"),
+    # T1418 Software Discovery
+    ("Landroid/content/pm/PackageManager;", "getInstalledApplications", "appEnumeration"),
+    ("Landroid/content/pm/PackageManager;", "getInstalledPackages", "appEnumeration"),
+    # T1628.001 Suppress Application Icon
+    ("Landroid/content/pm/PackageManager;", "setComponentEnabledSetting", "hideIcon"),
+    # T1626.001 Device Administrator Permissions
+    ("Landroid/app/admin/DevicePolicyManager;", "lockNow", "deviceAdmin"),
+    ("Landroid/app/admin/DevicePolicyManager;", "resetPassword", "deviceAdmin"),
+    # T1417.002 GUI Input Capture
+    ("Landroid/view/WindowManager;", "addView", "overlay"),
+    # T1453 Abuse Accessibility Features
+    ("Landroid/accessibilityservice/AccessibilityService;", "performGlobalAction", "accessibility"),
+    ("Landroid/accessibilityservice/AccessibilityService;", "dispatchGesture", "accessibility"),
+]
