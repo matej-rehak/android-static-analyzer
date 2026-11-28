@@ -1,0 +1,14 @@
+rules:
+  - id: BOOT_PERSISTENCE
+    name: Spuštění po startu zařízení
+    category: persistence
+    severity: low
+    mitre: [T1624.001]
+    description: >
+      Aplikace má receiver, který se spustí po startu zařízení. Malware tak běží i po
+      restartu. Využívají to i legitimní aplikace, proto má nízkou závažnost.
+    allOf:
+      - permission: android.permission.RECEIVE_BOOT_COMPLETED
+    anyOf:
+      - intentAction: android.intent.action.BOOT_COMPLETED
+      - intentAction: android.intent.action.QUICKBOOT_POWERON
