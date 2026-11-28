@@ -1,0 +1,11 @@
+rules:
+  - id: DEBUGGABLE_APP
+    name: Laditelná aplikace
+    category: misconfiguration
+    severity: medium
+    description: >
+      Aplikace má zapnutý příznak debuggable. Kdokoli s přístupem k zařízení se k ní
+      může připojit debuggerem a číst nebo měnit její data. V aplikaci z obchodu to
+      nemá co dělat.
+    allOf:
+      - flag: debuggable
