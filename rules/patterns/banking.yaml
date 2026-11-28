@@ -1,0 +1,25 @@
+rules:
+  - id: ACCESSIBILITY_SERVICE
+    name: Služba přístupnosti
+    category: banking
+    severity: high
+    mitre: [T1453]
+    description: >
+      Aplikace deklaruje službu přístupnosti. Bankovní trojany přes ni čtou obsah
+      obrazovky, klikají za uživatele a schvalují si další oprávnění.
+    allOf:
+      - component:
+          type: service
+          action: android.accessibilityservice.AccessibilityService
+
+  - id: OVERLAY_PERMISSION
+    name: Kreslení přes jiné aplikace
+    category: banking
+    severity: low
+    mitre: [T1417.002]
+    description: >
+      Aplikace smí zobrazovat okna přes ostatní aplikace. Malware tak nad bankovní
+      aplikaci vykreslí falešný přihlašovací formulář. Samo o sobě je oprávnění běžné,
+      proto má nízkou závažnost.
+    allOf:
+      - permission: android.permission.SYSTEM_ALERT_WINDOW
