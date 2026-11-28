@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from apkscan.models import ComponentType, RiskLevel, Severity
 
 HASH_CHUNK_SIZE = 65536
@@ -36,3 +38,5 @@ RISK_LEVEL_THRESHOLDS = [
 ]
 
 ML_PREDICTION_WEIGHT = 0.5
+
+DEFAULT_RULES_DIRECTORY = Path(__file__).resolve().parents[3] / "rules" / "patterns"
