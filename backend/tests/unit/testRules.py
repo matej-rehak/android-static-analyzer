@@ -2,9 +2,18 @@ from pathlib import Path
 
 import pytest
 
+from apkscan.constants import INTENT_ACTIONS_GROUP, PERMISSIONS_GROUP
 from apkscan.exceptions import InvalidRuleError
-from apkscan.models import ComponentType, Severity
-from apkscan.rules import loadRules
+from apkscan.models import (
+    Component,
+    ComponentCondition,
+    ComponentType,
+    Features,
+    Rule,
+    RuleCondition,
+    Severity,
+)
+from apkscan.rules import evaluateRules, loadRules
 
 VALID_RULE = """
 rules:
@@ -90,3 +99,134 @@ def testFileWithoutRulesListIsRejected(tmp_path: Path):
 
     with pytest.raises(InvalidRuleError):
         loadRules(tmp_path)
+
+def createSmsInterceptRule() -> Rule:
+    return Rule(
+        id = "SMS_INTERCEPT",
+        name = "Zachytávání příchozích SMS",
+        category = "fraud",
+        severity = Severity.CRITICAL,
+        description = "Testovací pravidlo.",
+        allOf = [
+            RuleCondition(
+                permission = "android.permission.RECEIVE_SMS"
+            ),
+            RuleCondition(
+                component = ComponentCondition(
+                    type = ComponentType.RECEIVER,
+                    exported = True,
+                    action = "android.provider.Telephony.SMS_RECEIVED"
+                )
+            ),
+        ]
+    )
+
+
+def createSmsReceiver(exported: bool) -> Component:
+    return Component(
+        type = ComponentType.RECEIVER,
+        name = "com.example.app.SmsReceiver",
+        exported = exported,
+        intentActions = ["android.provider.Telephony.SMS_RECEIVED"]
+    )
+
+
+def testMatchingAppProducesFindingWithEvidence():
+    features = Features(
+        groups = {
+            PERMISSIONS_GROUP: {"android.permission.RECEIVE_SMS"}
+        },
+        components = [createSmsReceiver(exported = True)]
+    )
+
+    findings = evaluateRules([createSmsInterceptRule()], features)
+
+    assert len(findings) == 1
+    assert findings[0].ruleId == "SMS_INTERCEPT"
+    assert findings[0].severity == Severity.CRITICAL
+    assert "permission: android.permission.RECEIVE_SMS" in findings[0].evidence
+    assert "component: com.example.app.SmsReceiver" in findings[0].evidence
+
+
+def testMissingPermissionProducesNoFinding():
+    features = Features(
+        components = [createSmsReceiver(exported = True)]
+    )
+
+    findings = evaluateRules([createSmsInterceptRule()], features)
+
+    assert findings == []
+
+
+def testNotExportedReceiverProducesNoFinding():
+    features = Features(
+        groups = {
+            PERMISSIONS_GROUP: {"android.permission.RECEIVE_SMS"}
+        },
+        components = [createSmsReceiver(exported = False)]
+    )
+
+    findings = evaluateRules([createSmsInterceptRule()], features)
+
+    assert findings == []
+
+
+def testAnyOfNeedsAtLeastOneCondition():
+    rule = Rule(
+        id = "BOOT_PERSISTENCE",
+        name = "Spuštění po startu zařízení",
+        category = "evasion",
+        severity = Severity.LOW,
+        description = "Testovací pravidlo.",
+        allOf = [
+            RuleCondition(
+                permission = "android.permission.RECEIVE_BOOT_COMPLETED"
+            ),
+        ],
+        anyOf = [
+            RuleCondition(
+                intentAction = "android.intent.action.BOOT_COMPLETED"
+            ),
+            RuleCondition(
+                intentAction = "android.intent.action.QUICKBOOT_POWERON"
+            ),
+        ]
+    )
+    withAction = Features(
+        groups = {
+            PERMISSIONS_GROUP: {"android.permission.RECEIVE_BOOT_COMPLETED"},
+            INTENT_ACTIONS_GROUP: {"android.intent.action.BOOT_COMPLETED"}
+        }
+    )
+    withoutAction = Features(
+        groups = {
+            PERMISSIONS_GROUP: {"android.permission.RECEIVE_BOOT_COMPLETED"}
+        }
+    )
+
+    assert len(evaluateRules([rule], withAction)) == 1
+    assert evaluateRules([rule], withoutAction) == []
+
+
+def testFlagConditionMatchesOnlyTrue():
+    rule = Rule(
+        id = "DEBUGGABLE_APP",
+        name = "Laditelná aplikace",
+        category = "misconfiguration",
+        severity = Severity.MEDIUM,
+        description = "Testovací pravidlo.",
+        allOf = [
+            RuleCondition(
+                flag = "debuggable"
+            ),
+        ]
+    )
+    debuggableApp = Features(
+        flags = {"debuggable": True}
+    )
+    normalApp = Features(
+        flags = {"debuggable": False}
+    )
+
+    assert len(evaluateRules([rule], debuggableApp)) == 1
+    assert evaluateRules([rule], normalApp) == []
