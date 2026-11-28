@@ -1,0 +1,13 @@
+rules:
+  - id: DEVICE_ADMIN
+    name: Správce zařízení
+    category: ransomware
+    severity: high
+    mitre: [T1626.001]
+    description: >
+      Aplikace se registruje jako správce zařízení. Ransomware tak zamyká obrazovku
+      a mění heslo, jiný malware se tím brání odinstalaci.
+    allOf:
+      - component:
+          type: receiver
+          action: android.app.action.DEVICE_ADMIN_ENABLED
