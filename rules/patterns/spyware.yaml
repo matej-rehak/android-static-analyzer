@@ -1,0 +1,13 @@
+rules:
+  - id: SMS_CONTACTS_EXFILTRATION
+    name: Čtení SMS a kontaktů s přístupem k internetu
+    category: spyware
+    severity: medium
+    mitre: [T1636.003, T1636.004]
+    description: >
+      Aplikace čte SMS i kontakty a má přístup k internetu. Tahle kombinace umožňuje
+      odeslat osobní data útočníkovi.
+    allOf:
+      - permission: android.permission.READ_SMS
+      - permission: android.permission.READ_CONTACTS
+      - permission: android.permission.INTERNET
