@@ -1,4 +1,4 @@
-from apkscan.models import ComponentType
+from apkscan.models import ComponentType, RiskLevel, Severity
 
 HASH_CHUNK_SIZE = 65536
 
@@ -19,3 +19,20 @@ COMPONENT_TAGS = {
 }
 
 PROVIDER_EXPORT_CHANGE_SDK = 17
+
+SEVERITY_WEIGHTS = {
+    Severity.INFO: 0.0,
+    Severity.LOW: 0.1,
+    Severity.MEDIUM: 0.3,
+    Severity.HIGH: 0.6,
+    Severity.CRITICAL: 0.9,
+}
+
+RISK_LEVEL_THRESHOLDS = [
+    (80.0, RiskLevel.CRITICAL),
+    (50.0, RiskLevel.HIGH),
+    (20.0, RiskLevel.MEDIUM),
+    (0.0, RiskLevel.LOW),
+]
+
+ML_PREDICTION_WEIGHT = 0.5
