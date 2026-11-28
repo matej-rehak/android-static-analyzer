@@ -1,0 +1,27 @@
+rules:
+  - id: SMS_INTERCEPT
+    name: Zachytávání příchozích SMS
+    category: fraud
+    severity: critical
+    mitre: [T1582, T1636.004]
+    description: >
+      Aplikace přijímá příchozí SMS exportovaným receiverem. Malware tak krade
+      ověřovací kódy z banky a skrývá potvrzovací zprávy placených služeb.
+    allOf:
+      - permission: android.permission.RECEIVE_SMS
+      - component:
+          type: receiver
+          exported: true
+          action: android.provider.Telephony.SMS_RECEIVED
+
+  - id: SMS_SEND_ON_BOOT
+    name: Odesílání SMS spouštěné po startu zařízení
+    category: fraud
+    severity: high
+    mitre: [T1582]
+    description: >
+      Aplikace smí odesílat SMS a spouští se automaticky po startu zařízení.
+      Typický vzor SMS trojanů, které na pozadí posílají zprávy na placená čísla.
+    allOf:
+      - permission: android.permission.SEND_SMS
+      - permission: android.permission.RECEIVE_BOOT_COMPLETED
