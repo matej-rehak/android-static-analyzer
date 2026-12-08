@@ -12,14 +12,15 @@ rules:
           type: service
           action: android.accessibilityservice.AccessibilityService
 
-  - id: OVERLAY_PERMISSION
-    name: Kreslení přes jiné aplikace
+  - id: OVERLAY_WINDOW
+    name: Překryvná okna nad jinými aplikacemi
     category: banking
-    severity: low
+    severity: medium
     mitre: [T1417.002]
     description: >
-      Aplikace smí zobrazovat okna přes ostatní aplikace. Malware tak nad bankovní
-      aplikaci vykreslí falešný přihlašovací formulář. Samo o sobě je oprávnění běžné,
-      proto má nízkou závažnost.
+      Aplikace smí kreslit přes ostatní aplikace a v kódu přidává vlastní okna do
+      WindowManageru. Bankovní trojany tak nad bankovní aplikaci vykreslí falešný
+      přihlašovací formulář.
     allOf:
       - permission: android.permission.SYSTEM_ALERT_WINDOW
+      - api: Landroid/view/WindowManager;->addView
