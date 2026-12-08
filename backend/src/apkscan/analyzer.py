@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from apkscan import __version__
+from apkscan.dex import extractApiFeatures
 from apkscan.extractor import loadApk
 from apkscan.manifest import extractManifestFeatures
 from apkscan.models import Report
@@ -12,6 +13,11 @@ from apkscan.scoring import computeRisk
 def analyzeApk(apkPath: Path, rulesDirectory: Path) -> Report:
     loadedApk = loadApk(apkPath)
     features = extractManifestFeatures(loadedApk.apk, loadedApk.info.targetSdk)
+
+    apiFeatures = extractApiFeatures(loadedApk.analysis)
+
+    for groupName, values in apiFeatures.items():
+        features.groups[groupName] = values
 
     rules = loadRules(rulesDirectory)
     findings = evaluateRules(rules, features)
