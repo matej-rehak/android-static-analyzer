@@ -1,0 +1,22 @@
+rules:
+  - id: DYNAMIC_CODE_LOADING
+    name: Načítání kódu za běhu
+    category: evasion
+    severity: medium
+    mitre: [T1407]
+    description: >
+      Aplikace v kódu načítá DEX za běhu. Malware tak stáhne škodlivou část až po
+      instalaci, aby ji statická analýza ani kontrola obchodu neviděly.
+    allOf:
+      - apiCategory: dynamicCode
+
+  - id: HIDE_LAUNCHER_ICON
+    name: Skrytí ikony aplikace
+    category: evasion
+    severity: medium
+    mitre: [T1628.001]
+    description: >
+      Aplikace za běhu mění stav svých komponent. Malware tak po prvním spuštění
+      skryje ikonu z launcheru, aby ji uživatel nenašel a neodinstaloval.
+    allOf:
+      - api: Landroid/content/pm/PackageManager;->setComponentEnabledSetting
