@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from apkscan.constants import PERMISSIONS_GROUP
+from apkscan.constants import API_CALLS_GROUP, PERMISSIONS_GROUP
 from apkscan.models import Component, ComponentType, Features
 from apkscan.rules import evaluateRules, loadRules
 
@@ -54,3 +54,32 @@ def testAppWithoutRiskyFeaturesHasNoFindings():
     findings = evaluateRules(rules, harmlessApp)
 
     assert findings == []
+
+def testDeviceAdminLockRuleNeedsLockingApi():
+    rules = loadRules(RULES_DIRECTORY)
+    deviceAdminReceiver = Component(
+        type = ComponentType.RECEIVER,
+        name = "com.example.app.AdminReceiver",
+        exported = True,
+        intentActions = ["android.app.action.DEVICE_ADMIN_ENABLED"]
+    )
+    lockingApp = Features(
+        groups = {
+            API_CALLS_GROUP: {"Landroid/app/admin/DevicePolicyManager;->lockNow"}
+        },
+        components = [deviceAdminReceiver]
+    )
+    adminOnlyApp = Features(
+        components = [deviceAdminReceiver]
+    )
+
+    lockingRuleIds: list[str] = []
+    for finding in evaluateRules(rules, lockingApp):
+        lockingRuleIds.append(finding.ruleId)
+    adminOnlyRuleIds: list[str] = []
+    for finding in evaluateRules(rules, adminOnlyApp):
+        adminOnlyRuleIds.append(finding.ruleId)
+
+    assert "DEVICE_ADMIN_LOCK" in lockingRuleIds
+    assert "DEVICE_ADMIN_LOCK" not in adminOnlyRuleIds
+    assert "DEVICE_ADMIN" in adminOnlyRuleIds
