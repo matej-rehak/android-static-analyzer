@@ -11,3 +11,19 @@ rules:
       - component:
           type: receiver
           action: android.app.action.DEVICE_ADMIN_ENABLED
+
+  - id: DEVICE_ADMIN_LOCK
+    name: Zamykání obrazovky správcem zařízení
+    category: ransomware
+    severity: critical
+    mitre: [T1626.001]
+    description: >
+      Aplikace je správcem zařízení a v kódu zamyká obrazovku nebo mění heslo.
+      Lockscreen ransomware tak zablokuje telefon a požaduje výkupné.
+    allOf:
+      - component:
+          type: receiver
+          action: android.app.action.DEVICE_ADMIN_ENABLED
+    anyOf:
+      - api: Landroid/app/admin/DevicePolicyManager;->lockNow
+      - api: Landroid/app/admin/DevicePolicyManager;->resetPassword
