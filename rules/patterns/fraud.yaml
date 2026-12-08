@@ -20,8 +20,11 @@ rules:
     severity: high
     mitre: [T1582]
     description: >
-      Aplikace smí odesílat SMS a spouští se automaticky po startu zařízení.
+      Aplikace v kódu odesílá SMS a spouští se automaticky po startu zařízení.
       Typický vzor SMS trojanů, které na pozadí posílají zprávy na placená čísla.
     allOf:
       - permission: android.permission.SEND_SMS
       - permission: android.permission.RECEIVE_BOOT_COMPLETED
+    anyOf:
+      - api: Landroid/telephony/SmsManager;->sendTextMessage
+      - api: Landroid/telephony/SmsManager;->sendMultipartTextMessage
