@@ -1,0 +1,23 @@
+rules:
+  - id: INSTALL_PACKAGES_PERMISSION
+    name: Instalace dalších aplikací
+    category: dropper
+    severity: low
+    mitre: [T1476]
+    description: >
+      Aplikace smí žádat o instalaci dalších aplikací. Používají to i obchody a
+      aktualizátory, proto nízká závažnost.
+    allOf:
+      - permission: android.permission.REQUEST_INSTALL_PACKAGES
+
+  - id: DROPPER_WITH_CODE_LOADING
+    name: Instalace aplikací a načítání kódu za běhu
+    category: dropper
+    severity: high
+    mitre: [T1407]
+    description: >
+      Aplikace smí instalovat další aplikace a zároveň v kódu načítá DEX za běhu.
+      Typický vzor dropperu, který škodlivou část stáhne nebo rozbalí až po instalaci.
+    allOf:
+      - permission: android.permission.REQUEST_INSTALL_PACKAGES
+      - apiCategory: dynamicCode
