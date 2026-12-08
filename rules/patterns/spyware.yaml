@@ -11,3 +11,15 @@ rules:
       - permission: android.permission.READ_SMS
       - permission: android.permission.READ_CONTACTS
       - permission: android.permission.INTERNET
+
+  - id: AUDIO_RECORDING
+    name: Nahrávání zvuku z mikrofonu
+    category: spyware
+    severity: low
+    mitre: [T1429]
+    description: >
+      Aplikace má oprávnění k mikrofonu a v kódu nahrává zvuk. Samo o sobě je to
+      běžné (diktafon, hovory), v kombinaci s dalšími nálezy to ukazuje na odposlech.
+    allOf:
+      - permission: android.permission.RECORD_AUDIO
+      - apiCategory: microphone
