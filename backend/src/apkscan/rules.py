@@ -4,7 +4,12 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
-from apkscan.constants import INTENT_ACTIONS_GROUP, PERMISSIONS_GROUP
+from apkscan.constants import (
+    API_CALLS_GROUP,
+    API_CATEGORIES_GROUP,
+    INTENT_ACTIONS_GROUP,
+    PERMISSIONS_GROUP,
+)
 from apkscan.exceptions import InvalidRuleError
 from apkscan.models import Features, Finding, FindingSource, Rule, RuleCondition
 
@@ -14,7 +19,9 @@ def validateCondition(condition: RuleCondition, ruleId: str) -> None:
         condition.permission,
         condition.intentAction,
         condition.flag,
-        condition.component
+        condition.component,
+        condition.api,
+        condition.apiCategory
     ]
 
     numberOfTypes = sum(
@@ -105,6 +112,20 @@ def matchCondition(condition: RuleCondition, features: Features) -> str | None:
 
             return "component: " + component.name
 
+        return None
+
+    if condition.api is not None:
+        apiCalls = features.groups.get(API_CALLS_GROUP, set())
+
+        if condition.api in apiCalls:
+            return "api: " + condition.api
+        return None
+
+    if condition.apiCategory is not None:
+        apiCategories = features.groups.get(API_CATEGORIES_GROUP, set())
+
+        if condition.apiCategory in apiCategories:
+            return "apiCategory: " + condition.apiCategory
         return None
 
     return None

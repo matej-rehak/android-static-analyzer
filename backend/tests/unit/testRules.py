@@ -2,7 +2,12 @@ from pathlib import Path
 
 import pytest
 
-from apkscan.constants import INTENT_ACTIONS_GROUP, PERMISSIONS_GROUP
+from apkscan.constants import (
+    API_CALLS_GROUP,
+    API_CATEGORIES_GROUP,
+    INTENT_ACTIONS_GROUP,
+    PERMISSIONS_GROUP,
+)
 from apkscan.exceptions import InvalidRuleError
 from apkscan.models import (
     Component,
@@ -230,3 +235,54 @@ def testFlagConditionMatchesOnlyTrue():
 
     assert len(evaluateRules([rule], debuggableApp)) == 1
     assert evaluateRules([rule], normalApp) == []
+
+def testApiConditionMatchesCalledApi():
+    rule = Rule(
+        id = "DEVICE_ADMIN_LOCK",
+        name = "Zamykání obrazovky správcem zařízení",
+        category = "ransomware",
+        severity = Severity.CRITICAL,
+        description = "Testovací pravidlo.",
+        allOf = [
+            RuleCondition(
+                api = "Landroid/app/admin/DevicePolicyManager;->lockNow"
+            ),
+        ]
+    )
+    lockingApp = Features(
+        groups = {
+            API_CALLS_GROUP: {"Landroid/app/admin/DevicePolicyManager;->lockNow"}
+        }
+    )
+    normalApp = Features()
+
+    findings = evaluateRules([rule], lockingApp)
+
+    assert len(findings) == 1
+    assert findings[0].evidence == ["api: Landroid/app/admin/DevicePolicyManager;->lockNow"]
+    assert evaluateRules([rule], normalApp) == []
+
+
+def testApiCategoryConditionMatchesCategory():
+    rule = Rule(
+        id = "DYNAMIC_CODE_LOADING",
+        name = "Načítání kódu za běhu",
+        category = "evasion",
+        severity = Severity.MEDIUM,
+        description = "Testovací pravidlo.",
+        allOf = [
+            RuleCondition(
+                apiCategory = "dynamicCode"
+            ),
+        ]
+    )
+    loadingApp = Features(
+        groups = {
+            API_CATEGORIES_GROUP: {"dynamicCode", "sms"}
+        }
+    )
+
+    findings = evaluateRules([rule], loadingApp)
+
+    assert len(findings) == 1
+    assert findings[0].evidence == ["apiCategory: dynamicCode"]

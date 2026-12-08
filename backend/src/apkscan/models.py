@@ -108,6 +108,8 @@ class RuleCondition(StrictModel):
     intentAction: str | None = None
     flag: str | None = None
     component: ComponentCondition | None = None
+    api: str | None = None
+    apiCategory: str | None = None
 
 
 class Rule(StrictModel):
