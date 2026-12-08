@@ -23,3 +23,39 @@ rules:
     allOf:
       - permission: android.permission.RECORD_AUDIO
       - apiCategory: microphone
+
+  - id: LOCATION_TRACKING
+    name: Sledování polohy
+    category: spyware
+    severity: low
+    mitre: [T1430]
+    description: >
+      Aplikace má oprávnění k přesné poloze a v kódu ji zjišťuje. Běžné u map a
+      navigace, proto nízká závažnost, ve spojení s dalšími nálezy jde o sledování.
+    allOf:
+      - permission: android.permission.ACCESS_FINE_LOCATION
+      - apiCategory: location
+
+  - id: CAMERA_CAPTURE
+    name: Pořizování snímků kamerou
+    category: spyware
+    severity: low
+    mitre: [T1512]
+    description: >
+      Aplikace má oprávnění ke kameře a v kódu ji otevírá. Samo o sobě běžné,
+      u spywaru slouží k tajnému focení nebo natáčení.
+    allOf:
+      - permission: android.permission.CAMERA
+      - apiCategory: camera
+
+  - id: CALL_LOG_EXFILTRATION
+    name: Čtení záznamů hovorů s přístupem k internetu
+    category: spyware
+    severity: medium
+    mitre: [T1636.002]
+    description: >
+      Aplikace čte záznamy hovorů a má přístup k internetu, takže může historii
+      hovorů odeslat útočníkovi.
+    allOf:
+      - permission: android.permission.READ_CALL_LOG
+      - permission: android.permission.INTERNET
