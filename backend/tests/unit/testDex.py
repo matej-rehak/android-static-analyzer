@@ -19,7 +19,7 @@ class FakeAnalysis:
     def find_methods(self, classname: str, methodname: str) -> list[FakeMethod]:
         found: list[FakeMethod] = []
         for (className, methodName), method in self.methods.items():
-            if re.fullmatch(classname, className) and re.fullmatch(methodname, methodName):
+            if re.match(classname, className) and re.match(methodname, methodName):
                 found.append(method)
         return found
 
