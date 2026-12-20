@@ -47,6 +47,9 @@ API_CATEGORIES_GROUP = "apiCategories"
 SUMMARY_FILE_NAME = "summary.csv"
 SUMMARY_COLUMNS = ["fileName", "sha256", "score", "level", "ruleIds", "error"]
 
+STRINGS_GROUP = "strings"
+MAX_STRING_LENGTH = 512
+
 # Citlivá API, jejichž volání se v kódu aplikace hledá: (třída v notaci Dalvik, metoda, kategorie).
 # Základ vychází ze sady „suspicious API calls“ Drebinu, kategorie podle MITRE ATT&CK.
 SENSITIVE_APIS = [

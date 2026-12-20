@@ -1,7 +1,12 @@
 import re
 from typing import Any
 
-from apkscan.constants import API_CALLS_GROUP, API_CATEGORIES_GROUP, SENSITIVE_APIS
+from apkscan.constants import (
+    API_CALLS_GROUP,
+    API_CATEGORIES_GROUP,
+    MAX_STRING_LENGTH,
+    SENSITIVE_APIS,
+)
 
 
 def extractApiFeatures(analysis: Any) -> dict[str, set[str]]:
@@ -25,3 +30,16 @@ def extractApiFeatures(analysis: Any) -> dict[str, set[str]]:
         API_CALLS_GROUP: apiCalls,
         API_CATEGORIES_GROUP: apiCategories
     }
+
+def extractStrings(analysis: Any) -> set[str]:
+    strings: set[str] = set()
+
+    for stringAnalysis in analysis.get_strings():
+        value = stringAnalysis.get_value()
+
+        if len(value) == 0 or len(value) > MAX_STRING_LENGTH:
+            continue
+
+        strings.add(value)
+
+    return strings
