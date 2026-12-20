@@ -1,3 +1,5 @@
+import csv
+import io
 from pathlib import Path
 from typing import Annotated
 
@@ -5,8 +7,10 @@ import typer
 
 from apkscan import __version__
 from apkscan.analyzer import analyzeApk
-from apkscan.constants import DEFAULT_RULES_DIRECTORY
+from apkscan.constants import DEFAULT_RULES_DIRECTORY, SUMMARY_COLUMNS, SUMMARY_FILE_NAME
 from apkscan.exceptions import InvalidApkError, InvalidRuleError
+from apkscan.models import Rule
+from apkscan.rules import loadRules
 
 app = typer.Typer(help = "Statická analýza Android APK.", no_args_is_help = True)
 
@@ -23,10 +27,10 @@ def showVersion() -> None:
 
 @app.command("analyze")
 def analyze(
-    apkPath: Annotated[
+    inputPath: Annotated[
         Path,
         typer.Argument(
-            help = "Cesta k analyzovanému APK."
+            help = "Cesta k APK, nebo ke složce s APK soubory."
         )
     ],
     rulesDirectory: Annotated[
@@ -40,13 +44,35 @@ def analyze(
         Path | None,
         typer.Option(
             "--output",
-            help = "Soubor, do kterého se uloží JSON report. Bez něj se report vypíše."
+            help = "U souboru: kam uložit JSON report. "
+            + "U složky: kam uložit reporty a souhrn summary.csv. Bez něj se výsledek vypíše."
+        )
+    ] = None,
+    limit: Annotated[
+        int | None,
+        typer.Option(
+            "--limit",
+            min = 1,
+            help = "U složky: kolik prvních APK analyzovat (podle názvu souboru)."
         )
     ] = None
 ) -> None:
     try:
-        report = analyzeApk(apkPath, rulesDirectory)
-    except (FileNotFoundError, InvalidApkError, InvalidRuleError) as error:
+        rules = loadRules(rulesDirectory)
+    except InvalidRuleError as error:
+        typer.echo("Chyba: " + str(error), err = True)
+        raise typer.Exit(code = 1) from error
+
+    if inputPath.is_dir():
+        analyzeApkDirectory(inputPath, outputPath, rules, limit)
+    else:
+        analyzeSingleApk(inputPath, outputPath, rules)
+
+
+def analyzeSingleApk(apkPath: Path, outputPath: Path | None, rules: list[Rule]) -> None:
+    try:
+        report = analyzeApk(apkPath, rules)
+    except (FileNotFoundError, InvalidApkError) as error:
         typer.echo("Chyba: " + str(error), err = True)
         raise typer.Exit(code = 1) from error
 
@@ -57,3 +83,79 @@ def analyze(
     else:
         outputPath.write_text(reportJson, encoding = "utf-8")
         typer.echo("Report uložen do " + str(outputPath))
+
+
+def analyzeApkDirectory(
+    inputDirectory: Path,
+    outputDirectory: Path | None,
+    rules: list[Rule],
+    limit: int | None
+) -> None:
+    apkPaths = sorted(inputDirectory.glob("*.apk"))
+    if len(apkPaths) == 0:
+        typer.echo("Chyba: ve složce " + str(inputDirectory) + " nejsou žádné APK.", err = True)
+        raise typer.Exit(code = 1)
+
+    if limit is not None:
+        apkPaths = apkPaths[:limit]
+
+    if outputDirectory is not None:
+        outputDirectory.mkdir(parents = True, exist_ok = True)
+    summaryRows: list[dict[str, str]] = []
+    errorCount = 0
+
+    for index, apkPath in enumerate(apkPaths, start = 1):
+        typer.echo("[" + str(index) + "/" + str(len(apkPaths)) + "] " + apkPath.name, err = True)
+
+        # Jeden rozbitý vzorek nesmí zastavit analýzu celé složky, proto se zachytí jakákoli chyba.
+        try:
+            report = analyzeApk(apkPath, rules)
+        except Exception as error:
+            errorCount += 1
+            summaryRows.append(
+                {
+                    "fileName": apkPath.name,
+                    "sha256": "",
+                    "score": "",
+                    "level": "",
+                    "ruleIds": "",
+                    "error": str(error)
+                }
+            )
+            continue
+
+        if outputDirectory is not None:
+            reportPath = outputDirectory / (report.apk.sha256 + ".json")
+            reportPath.write_text(report.model_dump_json(indent = 2), encoding = "utf-8")
+
+        ruleIds: list[str] = []
+        for finding in report.findings:
+            ruleIds.append(finding.ruleId)
+
+        summaryRows.append(
+            {
+                "fileName": apkPath.name,
+                "sha256": report.apk.sha256,
+                "score": str(report.risk.score),
+                "level": report.risk.level.value,
+                "ruleIds": ";".join(ruleIds),
+                "error": ""
+            }
+        )
+
+    summaryText = io.StringIO()
+    writer = csv.DictWriter(summaryText, fieldnames = SUMMARY_COLUMNS, lineterminator = "\n")
+    writer.writeheader()
+    for row in summaryRows:
+        writer.writerow(row)
+
+    analyzedCount = len(apkPaths) - errorCount
+    resultMessage = "Hotovo: analyzováno " + str(analyzedCount) + ", chyb " + str(errorCount) + "."
+
+    if outputDirectory is None:
+        typer.echo(summaryText.getvalue(), nl = False)
+        typer.echo(resultMessage, err = True)
+    else:
+        summaryPath = outputDirectory / SUMMARY_FILE_NAME
+        summaryPath.write_text(summaryText.getvalue(), encoding = "utf-8")
+        typer.echo(resultMessage + " Souhrn: " + str(summaryPath), err = True)

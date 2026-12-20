@@ -44,6 +44,9 @@ DEFAULT_RULES_DIRECTORY = Path(__file__).resolve().parents[3] / "rules" / "patte
 API_CALLS_GROUP = "apiCalls"
 API_CATEGORIES_GROUP = "apiCategories"
 
+SUMMARY_FILE_NAME = "summary.csv"
+SUMMARY_COLUMNS = ["fileName", "sha256", "score", "level", "ruleIds", "error"]
+
 # Citlivá API, jejichž volání se v kódu aplikace hledá: (třída v notaci Dalvik, metoda, kategorie).
 # Základ vychází ze sady „suspicious API calls“ Drebinu, kategorie podle MITRE ATT&CK.
 SENSITIVE_APIS = [

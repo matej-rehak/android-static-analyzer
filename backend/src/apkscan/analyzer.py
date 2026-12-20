@@ -5,12 +5,12 @@ from apkscan import __version__
 from apkscan.dex import extractApiFeatures
 from apkscan.extractor import loadApk
 from apkscan.manifest import extractManifestFeatures
-from apkscan.models import Report
-from apkscan.rules import evaluateRules, loadRules
+from apkscan.models import Report, Rule
+from apkscan.rules import evaluateRules
 from apkscan.scoring import computeRisk
 
 
-def analyzeApk(apkPath: Path, rulesDirectory: Path) -> Report:
+def analyzeApk(apkPath: Path, rules: list[Rule]) -> Report:
     loadedApk = loadApk(apkPath)
     features = extractManifestFeatures(loadedApk.apk, loadedApk.info.targetSdk)
 
@@ -19,7 +19,6 @@ def analyzeApk(apkPath: Path, rulesDirectory: Path) -> Report:
     for groupName, values in apiFeatures.items():
         features.groups[groupName] = values
 
-    rules = loadRules(rulesDirectory)
     findings = evaluateRules(rules, features)
     risk = computeRisk(findings, None)
 
