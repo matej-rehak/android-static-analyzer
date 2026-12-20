@@ -2,7 +2,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from apkscan import __version__
-from apkscan.dex import extractApiFeatures
+from apkscan.constants import STRINGS_GROUP
+from apkscan.dex import extractApiFeatures, extractStrings
 from apkscan.extractor import loadApk
 from apkscan.manifest import extractManifestFeatures
 from apkscan.models import Report, Rule
@@ -18,6 +19,8 @@ def analyzeApk(apkPath: Path, rules: list[Rule]) -> Report:
 
     for groupName, values in apiFeatures.items():
         features.groups[groupName] = values
+
+    features.groups[STRINGS_GROUP] = extractStrings(loadedApk.analysis)
 
     findings = evaluateRules(rules, features)
     risk = computeRisk(findings, None)

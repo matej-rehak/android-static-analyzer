@@ -10,6 +10,7 @@ from apkscan.analyzer import analyzeApk
 from apkscan.constants import DEFAULT_RULES_DIRECTORY, SUMMARY_COLUMNS, SUMMARY_FILE_NAME
 from apkscan.exceptions import InvalidApkError, InvalidRuleError
 from apkscan.models import Rule
+from apkscan.report import reportToJson
 from apkscan.rules import loadRules
 
 app = typer.Typer(help = "Statická analýza Android APK.", no_args_is_help = True)
@@ -76,7 +77,7 @@ def analyzeSingleApk(apkPath: Path, outputPath: Path | None, rules: list[Rule]) 
         typer.echo("Chyba: " + str(error), err = True)
         raise typer.Exit(code = 1) from error
 
-    reportJson = report.model_dump_json(indent = 2)
+    reportJson = reportToJson(report)
 
     if outputPath is None:
         typer.echo(reportJson)
@@ -126,7 +127,7 @@ def analyzeApkDirectory(
 
         if outputDirectory is not None:
             reportPath = outputDirectory / (report.apk.sha256 + ".json")
-            reportPath.write_text(report.model_dump_json(indent = 2), encoding = "utf-8")
+            reportPath.write_text(reportToJson(report), encoding = "utf-8")
 
         ruleIds: list[str] = []
         for finding in report.findings:
