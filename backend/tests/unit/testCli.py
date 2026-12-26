@@ -42,8 +42,8 @@ def testAnalyzeDirectoryWithoutOutputPrintsSummary(tmp_path):
     result = runner.invoke(app, ["analyze", str(tmp_path)])
 
     assert result.exit_code == 0
-    assert "fileName,sha256,score,level,ruleIds,error" in result.stdout
-    assert "broken.apk," in result.stdout
+    assert "fileName;sha256;score;level;ruleIds;error" in result.stdout
+    assert "broken.apk;" in result.stdout
     assert list(tmp_path.iterdir()) == [tmp_path / "broken.apk"]
 
 
@@ -55,9 +55,9 @@ def testAnalyzeDirectoryWithLimitAnalyzesOnlyFirstApks(tmp_path):
     result = runner.invoke(app, ["analyze", str(tmp_path), "--limit", "2"])
 
     assert result.exit_code == 0
-    assert "a.apk," in result.stdout
-    assert "b.apk," in result.stdout
-    assert "c.apk," not in result.stdout
+    assert "a.apk;" in result.stdout
+    assert "b.apk;" in result.stdout
+    assert "c.apk;" not in result.stdout
 
 
 def testAnalyzeDirectoryWithZeroLimitFails(tmp_path):
@@ -84,8 +84,8 @@ def testAnalyzeDirectoryRecordsBrokenSampleAndContinues(tmp_path):
         ["analyze", str(samplesDirectory), "--output", str(outputDirectory)]
     )
 
-    summaryLines = (outputDirectory / "summary.csv").read_text(encoding = "utf-8").splitlines()
+    summaryLines = (outputDirectory / "summary.csv").read_text(encoding = "utf-8-sig").splitlines()
     assert result.exit_code == 0
-    assert summaryLines[0] == "fileName,sha256,score,level,ruleIds,error"
-    assert summaryLines[1].startswith("broken.apk,")
+    assert summaryLines[0] == "fileName;sha256;score;level;ruleIds;error"
+    assert summaryLines[1].startswith("broken.apk;")
     assert "není APK" in summaryLines[1]

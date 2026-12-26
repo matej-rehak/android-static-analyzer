@@ -78,6 +78,9 @@ SUMMARY_COLUMNS = ["fileName", "sha256", "score", "level", "ruleIds", "error"]
 STRINGS_GROUP = "strings"
 MAX_STRING_LENGTH = 512
 
+SUMMARY_DELIMITER = ";"
+SUMMARY_DECIMAL_SEPARATOR = ","
+
 # Citlivá API, jejichž volání se v kódu aplikace hledá: (třída v notaci Dalvik, metoda, kategorie).
 # Základ vychází ze sady „suspicious API calls“ Drebinu, kategorie podle MITRE ATT&CK.
 SENSITIVE_APIS = [

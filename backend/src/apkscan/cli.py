@@ -7,7 +7,13 @@ import typer
 
 from apkscan import __version__
 from apkscan.analyzer import analyzeApk
-from apkscan.constants import DEFAULT_RULES_DIRECTORY, SUMMARY_COLUMNS, SUMMARY_FILE_NAME
+from apkscan.constants import (
+    DEFAULT_RULES_DIRECTORY,
+    SUMMARY_COLUMNS,
+    SUMMARY_DECIMAL_SEPARATOR,
+    SUMMARY_DELIMITER,
+    SUMMARY_FILE_NAME,
+)
 from apkscan.exceptions import InvalidApkError, InvalidRuleError
 from apkscan.models import Rule
 from apkscan.report import reportToJson
@@ -137,16 +143,24 @@ def analyzeApkDirectory(
             {
                 "fileName": apkPath.name,
                 "sha256": report.apk.sha256,
-                "score": str(report.risk.score),
+                "score": str(report.risk.score).replace(".", SUMMARY_DECIMAL_SEPARATOR),
                 "level": report.risk.level.value,
-                "ruleIds": ";".join(ruleIds),
+                "ruleIds": " ".join(ruleIds),
                 "error": ""
             }
         )
 
     summaryText = io.StringIO()
-    writer = csv.DictWriter(summaryText, fieldnames = SUMMARY_COLUMNS, lineterminator = "\n")
+
+    writer = csv.DictWriter(
+        summaryText,
+        fieldnames = SUMMARY_COLUMNS,
+        delimiter = SUMMARY_DELIMITER,
+        lineterminator = "\n"
+    )
+
     writer.writeheader()
+
     for row in summaryRows:
         writer.writerow(row)
 
@@ -158,5 +172,5 @@ def analyzeApkDirectory(
         typer.echo(resultMessage, err = True)
     else:
         summaryPath = outputDirectory / SUMMARY_FILE_NAME
-        summaryPath.write_text(summaryText.getvalue(), encoding = "utf-8")
+        summaryPath.write_text(summaryText.getvalue(), encoding = "utf-8-sig")
         typer.echo(resultMessage + " Souhrn: " + str(summaryPath), err = True)
