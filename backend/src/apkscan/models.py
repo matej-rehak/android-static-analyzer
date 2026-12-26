@@ -114,6 +114,7 @@ class RuleCondition(StrictModel):
     component: ComponentCondition | None = None
     api: str | None = None
     apiCategory: str | None = None
+    string: str | None = None
 
 
 class Rule(StrictModel):

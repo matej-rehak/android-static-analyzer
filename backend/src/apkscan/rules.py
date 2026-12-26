@@ -9,6 +9,7 @@ from apkscan.constants import (
     API_CATEGORIES_GROUP,
     INTENT_ACTIONS_GROUP,
     PERMISSIONS_GROUP,
+    STRINGS_GROUP,
 )
 from apkscan.exceptions import InvalidRuleError
 from apkscan.models import Features, Finding, FindingSource, Rule, RuleCondition
@@ -21,7 +22,8 @@ def validateCondition(condition: RuleCondition, ruleId: str) -> None:
         condition.flag,
         condition.component,
         condition.api,
-        condition.apiCategory
+        condition.apiCategory,
+        condition.string
     ]
 
     numberOfTypes = sum(
@@ -126,6 +128,13 @@ def matchCondition(condition: RuleCondition, features: Features) -> str | None:
 
         if condition.apiCategory in apiCategories:
             return "apiCategory: " + condition.apiCategory
+        return None
+
+    if condition.string is not None:
+        strings = features.groups.get(STRINGS_GROUP, set())
+
+        if condition.string in strings:
+            return "string: " + condition.string
         return None
 
     return None

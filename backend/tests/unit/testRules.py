@@ -7,6 +7,7 @@ from apkscan.constants import (
     API_CATEGORIES_GROUP,
     INTENT_ACTIONS_GROUP,
     PERMISSIONS_GROUP,
+    STRINGS_GROUP,
 )
 from apkscan.exceptions import InvalidRuleError
 from apkscan.models import (
@@ -286,3 +287,33 @@ def testApiCategoryConditionMatchesCategory():
 
     assert len(findings) == 1
     assert findings[0].evidence == ["apiCategory: dynamicCode"]
+
+def testStringConditionMatchesWholeString():
+    rule = Rule(
+        id = "ROOT_COMMAND_EXEC",
+        name = "Spouštění příkazů jako root",
+        category = "rooting",
+        severity = Severity.HIGH,
+        description = "Testovací pravidlo.",
+        allOf = [
+            RuleCondition(
+                string = "su"
+            ),
+        ]
+    )
+    rootApp = Features(
+        groups = {
+            STRINGS_GROUP: {"su", "Hello"}
+        }
+    )
+    normalApp = Features(
+        groups = {
+            STRINGS_GROUP: {"success", "result"}
+        }
+    )
+
+    findings = evaluateRules([rule], rootApp)
+
+    assert len(findings) == 1
+    assert findings[0].evidence == ["string: su"]
+    assert evaluateRules([rule], normalApp) == []
