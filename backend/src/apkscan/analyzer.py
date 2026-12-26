@@ -5,6 +5,7 @@ from apkscan import __version__
 from apkscan.constants import STRINGS_GROUP
 from apkscan.dex import extractApiFeatures, extractStrings
 from apkscan.extractor import loadApk
+from apkscan.ioc import extractIocs
 from apkscan.manifest import extractManifestFeatures
 from apkscan.models import Report, Rule
 from apkscan.rules import evaluateRules
@@ -21,6 +22,7 @@ def analyzeApk(apkPath: Path, rules: list[Rule]) -> Report:
         features.groups[groupName] = values
 
     features.groups[STRINGS_GROUP] = extractStrings(loadedApk.analysis)
+    iocs = extractIocs(features.groups[STRINGS_GROUP], loadedApk.info.versionName)
 
     findings = evaluateRules(rules, features)
     risk = computeRisk(findings, None)
@@ -31,5 +33,6 @@ def analyzeApk(apkPath: Path, rules: list[Rule]) -> Report:
         apk = loadedApk.info,
         risk = risk,
         findings = findings,
+        iocs = iocs,
         features = features
     )
