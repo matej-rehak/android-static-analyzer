@@ -87,7 +87,10 @@ class ApkInfo(StrictModel):
     minSdk: int | None = None
     targetSdk: int | None = None
 
-
+class Iocs(StrictModel):
+    urls: list[str] = Field(default_factory = list)
+    domains: list[str] = Field(default_factory = list)
+    ipAddresses: list[str] = Field(default_factory = list)
 class Report(StrictModel):
     toolVersion: str
     analyzedAt: datetime
@@ -95,6 +98,7 @@ class Report(StrictModel):
     risk: Risk
     findings: list[Finding] = Field(default_factory = list)
     mlPrediction: MlPrediction | None = None
+    iocs: Iocs = Field(default_factory = Iocs)
     features: Features = Field(default_factory = Features)
 
 class ComponentCondition(StrictModel):

@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from apkscan.models import ComponentType, RiskLevel, Severity
@@ -43,6 +44,33 @@ DEFAULT_RULES_DIRECTORY = Path(__file__).resolve().parents[3] / "rules" / "patte
 
 API_CALLS_GROUP = "apiCalls"
 API_CATEGORIES_GROUP = "apiCategories"
+
+URL_PATTERN = re.compile(
+    r"https?://(?P<host>[a-z0-9-]+(?:\.[a-z0-9-]+)+)(?::\d+)?(?:/[^\s\"'<>]*)?",
+    re.IGNORECASE
+)
+
+IPV4_PATTERN = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])")
+IOC_IGNORED_IP_PREFIXES = ("0.", "127.", "255.")
+
+IOC_ALLOWED_DOMAINS = [
+    "android.com",
+    "google.com",
+    "googleapis.com",
+    "gstatic.com",
+    "googlesyndication.com",
+    "doubleclick.net",
+    "firebaseio.com",
+    "crashlytics.com",
+    "facebook.com",
+    "w3.org",
+    "apache.org",
+    "xmlpull.org",
+    "xml.org",
+    "adobe.com",
+    "ietf.org",
+    "example.com",
+]
 
 SUMMARY_FILE_NAME = "summary.csv"
 SUMMARY_COLUMNS = ["fileName", "sha256", "score", "level", "ruleIds", "error"]
