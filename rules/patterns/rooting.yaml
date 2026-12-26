@@ -1,0 +1,17 @@
+rules:
+  - id: ROOT_COMMAND_EXEC
+    name: Spouštění příkazů s právy roota
+    category: rooting
+    severity: high
+    mitre: [T1404]
+    description: >
+      Aplikace spouští příkazy shellu a v kódu má cestu k programu su. Malware tak
+      na rootnutém zařízení získá práva roota, nainstaluje se do systému a obejde
+      oprávnění Androidu.
+    allOf:
+      - apiCategory: exec
+    anyOf:
+      - string: su
+      - string: /system/bin/su
+      - string: /system/xbin/su
+      - string: /sbin/su

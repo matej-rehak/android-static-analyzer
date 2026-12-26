@@ -20,3 +20,20 @@ rules:
       skryje ikonu z launcheru, aby ji uživatel nenašel a neodinstaloval.
     allOf:
       - api: Landroid/content/pm/PackageManager;->setComponentEnabledSetting
+
+  - id: EMULATOR_DETECTION
+    name: Detekce emulátoru
+    category: evasion
+    severity: low
+    mitre: [T1633.001]
+    description: >
+      Aplikace v kódu hledá znaky emulátoru Androidu (QEMU, virtuální hardware
+      goldfish a ranchu). Malware se tak v sandboxu chová nevinně a škodlivou část
+      spustí jen na skutečném telefonu. Stejnou kontrolu dělají i některé
+      reklamní a ochranné knihovny, proto má pravidlo nízkou závažnost.
+    anyOf:
+      - string: goldfish
+      - string: ranchu
+      - string: /dev/qemu_pipe
+      - string: /dev/socket/qemud
+      - string: ro.kernel.qemu
