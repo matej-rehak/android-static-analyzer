@@ -2,7 +2,7 @@ import hashlib
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from apkscan.constants import HASH_CHUNK_SIZE, ZIP_MAGIC
+from apkscan.constants import HASH_CHUNK_SIZE, WINDOWS_VIRUS_INFECTED_ERROR, ZIP_MAGIC
 from apkscan.exceptions import InvalidApkError
 from apkscan.models import ApkInfo
 
@@ -52,8 +52,14 @@ def validateApkFile(path: Path) -> None:
     if not path.is_file():
         raise FileNotFoundError("Soubor neexistuje: " + str(path))
 
-    with path.open("rb") as file:
-        file_header = file.read(len(ZIP_MAGIC))
+    try:
+        with path.open("rb") as file:
+            file_header = file.read(len(ZIP_MAGIC))
+    except OSError as error:
+        if getattr(error, "winerror", None) == WINDOWS_VIRUS_INFECTED_ERROR:
+            message = "Soubor zablokoval antivirus: " + str(path)
+            raise InvalidApkError(message) from error
+        raise
 
     if file_header != ZIP_MAGIC:
         raise InvalidApkError("Soubor není APK, chybí hlavička ZIP: " + str(path))

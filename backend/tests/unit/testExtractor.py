@@ -29,6 +29,20 @@ def testNoZipFileRaises(tmp_path: Path):
     with pytest.raises(InvalidApkError):
         validateApkFile(file_path)
 
+def testFileBlockedByAntivirusRaises(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    filePath = tmp_path / "malware.apk"
+    filePath.write_bytes(b"PK\x03\x04")
+
+    def openBlockedFile(self: Path, mode: str = "r") -> None:
+        error = OSError(22, "Invalid argument")
+        error.winerror = 225
+        raise error
+
+    monkeypatch.setattr(Path, "open", openBlockedFile)
+
+    with pytest.raises(InvalidApkError, match = "antivirus"):
+        validateApkFile(filePath)
+
 def testParseSdkVersionMissing():
     assert parseSdkVersion(None) is None
 
