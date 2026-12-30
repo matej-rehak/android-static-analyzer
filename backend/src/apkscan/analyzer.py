@@ -10,6 +10,7 @@ from apkscan.manifest import extractManifestFeatures
 from apkscan.models import Report, Rule
 from apkscan.rules import evaluateRules
 from apkscan.scoring import computeRisk
+from apkscan.signature import extractSignature, extractSignatureFlags
 
 
 def analyzeApk(apkPath: Path, rules: list[Rule]) -> Report:
@@ -20,6 +21,11 @@ def analyzeApk(apkPath: Path, rules: list[Rule]) -> Report:
 
     for groupName, values in apiFeatures.items():
         features.groups[groupName] = values
+
+    signatureFlags = extractSignatureFlags(loadedApk.apk)
+
+    for flagName, value in signatureFlags.items():
+        features.flags[flagName] = value
 
     features.groups[STRINGS_GROUP] = extractStrings(loadedApk.analysis)
     iocs = extractIocs(features.groups[STRINGS_GROUP], loadedApk.info.versionName)
@@ -34,5 +40,6 @@ def analyzeApk(apkPath: Path, rules: list[Rule]) -> Report:
         risk = risk,
         findings = findings,
         iocs = iocs,
+        signature = extractSignature(loadedApk.apk),
         features = features
     )
