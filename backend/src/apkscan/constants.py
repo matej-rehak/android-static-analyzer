@@ -40,6 +40,7 @@ RISK_LEVEL_THRESHOLDS = [
 
 ML_PREDICTION_WEIGHT = 0.5
 
+DEFAULT_YARA_DIRECTORY = Path(__file__).resolve().parents[3] / "rules" / "yara"
 DEFAULT_RULES_DIRECTORY = Path(__file__).resolve().parents[3] / "rules" / "patterns"
 
 API_CALLS_GROUP = "apiCalls"
@@ -85,6 +86,9 @@ WINDOWS_VIRUS_INFECTED_ERROR = 225
 
 DEBUG_CERTIFICATE_COMMON_NAME = "Android Debug"
 AOSP_TEST_CERTIFICATE_EMAIL = "android@android.com"
+
+YARA_FILE_NAME_VARIABLE = "fileName"
+MAX_YARA_ENTRY_SIZE = 50 * 1024 * 1024
 
 # Citlivá API, jejichž volání se v kódu aplikace hledá: (třída v notaci Dalvik, metoda, kategorie).
 # Základ vychází ze sady „suspicious API calls“ Drebinu, kategorie podle MITRE ATT&CK.
