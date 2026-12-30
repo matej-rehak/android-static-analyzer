@@ -6,18 +6,19 @@ from typing import Annotated
 import typer
 
 from apkscan import __version__
-from apkscan.analyzer import analyzeApk
+from apkscan.analyzer import AnalysisRules, analyzeApk
 from apkscan.constants import (
     DEFAULT_RULES_DIRECTORY,
+    DEFAULT_YARA_DIRECTORY,
     SUMMARY_COLUMNS,
     SUMMARY_DECIMAL_SEPARATOR,
     SUMMARY_DELIMITER,
     SUMMARY_FILE_NAME,
 )
 from apkscan.exceptions import InvalidApkError, InvalidRuleError
-from apkscan.models import Rule
 from apkscan.report import reportToJson
 from apkscan.rules import loadRules
+from apkscan.scanner import loadYaraRules
 
 app = typer.Typer(help = "Statická analýza Android APK.", no_args_is_help = True)
 
@@ -47,6 +48,13 @@ def analyze(
             help = "Složka s pravidly vzorů (YAML)."
         )
     ] = DEFAULT_RULES_DIRECTORY,
+    yaraDirectory: Annotated[
+        Path,
+        typer.Option(
+            "--yara",
+            help = "Složka s YARA pravidly (.yar)."
+        )
+    ] = DEFAULT_YARA_DIRECTORY,
     outputPath: Annotated[
         Path | None,
         typer.Option(
@@ -65,20 +73,23 @@ def analyze(
     ] = None
 ) -> None:
     try:
-        rules = loadRules(rulesDirectory)
+        analysisRules = AnalysisRules(
+            patternRules = loadRules(rulesDirectory),
+            yaraRules = loadYaraRules(yaraDirectory)
+        )
     except InvalidRuleError as error:
         typer.echo("Chyba: " + str(error), err = True)
         raise typer.Exit(code = 1) from error
 
     if inputPath.is_dir():
-        analyzeApkDirectory(inputPath, outputPath, rules, limit)
+        analyzeApkDirectory(inputPath, outputPath, analysisRules, limit)
     else:
-        analyzeSingleApk(inputPath, outputPath, rules)
+        analyzeSingleApk(inputPath, outputPath, analysisRules)
 
 
-def analyzeSingleApk(apkPath: Path, outputPath: Path | None, rules: list[Rule]) -> None:
+def analyzeSingleApk(apkPath: Path, outputPath: Path | None, analysisRules: AnalysisRules) -> None:
     try:
-        report = analyzeApk(apkPath, rules)
+        report = analyzeApk(apkPath, analysisRules)
     except (FileNotFoundError, InvalidApkError) as error:
         typer.echo("Chyba: " + str(error), err = True)
         raise typer.Exit(code = 1) from error
@@ -95,7 +106,7 @@ def analyzeSingleApk(apkPath: Path, outputPath: Path | None, rules: list[Rule]) 
 def analyzeApkDirectory(
     inputDirectory: Path,
     outputDirectory: Path | None,
-    rules: list[Rule],
+    analysisRules: AnalysisRules,
     limit: int | None
 ) -> None:
     apkPaths = sorted(inputDirectory.glob("*.apk"))
@@ -116,7 +127,7 @@ def analyzeApkDirectory(
 
         # Jeden rozbitý vzorek nesmí zastavit analýzu celé složky, proto se zachytí jakákoli chyba.
         try:
-            report = analyzeApk(apkPath, rules)
+            report = analyzeApk(apkPath, analysisRules)
         except Exception as error:
             errorCount += 1
             summaryRows.append(

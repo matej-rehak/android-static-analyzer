@@ -89,3 +89,14 @@ def testAnalyzeDirectoryRecordsBrokenSampleAndContinues(tmp_path):
     assert summaryLines[0] == "fileName;sha256;score;level;ruleIds;error"
     assert summaryLines[1].startswith("broken.apk;")
     assert "není APK" in summaryLines[1]
+
+def testAnalyzeWithoutYaraRulesFails(tmp_path):
+    apkPath = tmp_path / "app.apk"
+    apkPath.write_text("tohle není apk")
+    emptyYaraDirectory = tmp_path / "yara"
+    emptyYaraDirectory.mkdir()
+
+    result = runner.invoke(app, ["analyze", str(apkPath), "--yara", str(emptyYaraDirectory)])
+
+    assert result.exit_code == 1
+    assert "YARA" in result.output
