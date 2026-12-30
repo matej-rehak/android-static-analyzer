@@ -1,0 +1,35 @@
+rules:
+  - id: AOSP_TEST_CERTIFICATE
+    name: Podpis veřejným testovacím klíčem AOSP
+    category: signature
+    severity: high
+    description: >
+      Aplikace je podepsaná jedním z testovacích klíčů ze zdrojových kódů Androidu
+      (testkey, platform, shared, media). Jejich soukromé klíče jsou veřejné, takže
+      jimi může podepsat kdokoli. Malware je používá, aby vypadal jako systémová
+      aplikace výrobce, nebo aby na zařízeních s takto podepsaným firmwarem získal
+      systémová práva.
+    allOf:
+      - flag: aospTestCertificate
+
+  - id: DEBUG_CERTIFICATE
+    name: Podpis debug certifikátem
+    category: signature
+    severity: low
+    description: >
+      Aplikace je podepsaná debug certifikátem, který Android SDK vytváří
+      automaticky při vývoji. Google Play takovou aplikaci nepřijme, šíří se tedy
+      mimo oficiální obchod, typicky jako rychle sestavený malware.
+    allOf:
+      - flag: debugCertificate
+
+  - id: V1_SIGNATURE_ONLY
+    name: Jen starý podpis v1
+    category: signature
+    severity: info
+    description: >
+      Aplikace má jen podpis JAR (v1) bez novějších schémat v2 a v3. Podpis v1
+      nechrání celý soubor APK (zranitelnost Janus, CVE-2017-13156). Častý je u
+      starých a přebalených aplikací.
+    allOf:
+      - flag: v1SignatureOnly
