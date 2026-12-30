@@ -124,3 +124,19 @@ def testCompressedImageInAssetsIsNotReported(tmp_path: Path):
     findings = scanApkWithYara(apkPath, loadYaraRules(DEFAULT_YARA_DIRECTORY))
 
     assert findings == []
+
+def testKnownPackerLibraryIsFound(tmp_path: Path):
+    apkPath = tmp_path / "packed.apk"
+    createApk(
+        apkPath,
+        {
+            "classes.dex": DEX_HEADER,
+            "lib/armeabi-v7a/libjiagu.so": b"\x7fELF"
+        }
+    )
+
+    findings = scanApkWithYara(apkPath, loadYaraRules(DEFAULT_YARA_DIRECTORY))
+
+    assert len(findings) == 1
+    assert findings[0].ruleId == "KNOWN_PACKER"
+    assert findings[0].evidence == ["file: lib/armeabi-v7a/libjiagu.so"]
