@@ -1,3 +1,4 @@
+import os
 import zipfile
 from pathlib import Path
 
@@ -91,3 +92,35 @@ def testApkInsideApkIsFound(tmp_path: Path):
     assert len(findings) == 1
     assert findings[0].ruleId == "EMBEDDED_APK"
     assert findings[0].evidence == ["file: assets/update.dat"]
+
+def testEncryptedFileInAssetsIsFound(tmp_path: Path):
+    apkPath = tmp_path / "packed.apk"
+    createApk(
+        apkPath,
+        {
+            "classes.dex": DEX_HEADER,
+            "assets/classes.dat": os.urandom(64 * 1024)
+        }
+    )
+
+    findings = scanApkWithYara(apkPath, loadYaraRules(DEFAULT_YARA_DIRECTORY))
+
+    assert len(findings) == 1
+    assert findings[0].ruleId == "ENCRYPTED_PAYLOAD"
+    assert findings[0].evidence == ["file: assets/classes.dat"]
+
+
+def testCompressedImageInAssetsIsNotReported(tmp_path: Path):
+    apkPath = tmp_path / "game.apk"
+    createApk(
+        apkPath,
+        {
+            "classes.dex": DEX_HEADER,
+            "assets/background.png": b"\x89PNG\r\n\x1a\n" + os.urandom(64 * 1024),
+            "assets/small.bin": os.urandom(1024)
+        }
+    )
+
+    findings = scanApkWithYara(apkPath, loadYaraRules(DEFAULT_YARA_DIRECTORY))
+
+    assert findings == []
