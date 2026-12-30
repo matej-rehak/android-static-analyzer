@@ -87,6 +87,17 @@ class ApkInfo(StrictModel):
     minSdk: int | None = None
     targetSdk: int | None = None
 
+class Certificate(StrictModel):
+    sha256: str
+    subject: str
+    issuer: str
+    validFrom: datetime
+    validTo: datetime
+
+class Signature(StrictModel):
+    schemes: list[str] = Field(default_factory = list)
+    certificates: list[Certificate] = Field(default_factory = list)
+
 class Iocs(StrictModel):
     urls: list[str] = Field(default_factory = list)
     domains: list[str] = Field(default_factory = list)
@@ -99,6 +110,7 @@ class Report(StrictModel):
     findings: list[Finding] = Field(default_factory = list)
     mlPrediction: MlPrediction | None = None
     iocs: Iocs = Field(default_factory = Iocs)
+    signature: Signature = Field(default_factory = Signature)
     features: Features = Field(default_factory = Features)
 
 class ComponentCondition(StrictModel):

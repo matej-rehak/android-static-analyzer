@@ -83,6 +83,9 @@ SUMMARY_DECIMAL_SEPARATOR = ","
 
 WINDOWS_VIRUS_INFECTED_ERROR = 225
 
+DEBUG_CERTIFICATE_COMMON_NAME = "Android Debug"
+AOSP_TEST_CERTIFICATE_EMAIL = "android@android.com"
+
 # Citlivá API, jejichž volání se v kódu aplikace hledá: (třída v notaci Dalvik, metoda, kategorie).
 # Základ vychází ze sady „suspicious API calls“ Drebinu, kategorie podle MITRE ATT&CK.
 SENSITIVE_APIS = [
